@@ -55,6 +55,9 @@ namespace CalorieTracker.Infrastructure.Data
                 .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<FoodSuggestion>()
+                .Property(x => x.Barcode).HasMaxLength(14);
+
             modelBuilder.Entity<DayEntry>()
                 .HasOne<ApplicationUser>()
                 .WithMany()
