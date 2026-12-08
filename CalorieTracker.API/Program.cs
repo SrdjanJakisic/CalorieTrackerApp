@@ -70,6 +70,7 @@ builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
 builder.Services.AddScoped<IWeightEntryRepository, WeightEntryRepository>();
 builder.Services.AddScoped<IFoodLogEntryRepository, FoodLogEntryRepository>();
 builder.Services.AddScoped<IDayRepository, DayRepository>();
+builder.Services.AddScoped<ICalorieCalcualtionService, CalorieCalculationService>();
 
 //Swagger
 builder.Services.AddEndpointsApiExplorer();
