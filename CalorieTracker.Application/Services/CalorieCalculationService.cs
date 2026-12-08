@@ -9,7 +9,7 @@ using System.Text;
 
 namespace CalorieTracker.Application.Services
 {
-    public class CalorieCalculationService : ICalorieCalcualtionService
+    public class CalorieCalculationService : ICalorieCalculationService
     {
         public DayTotalsDto CalculateDay(DayEntry day)
         {

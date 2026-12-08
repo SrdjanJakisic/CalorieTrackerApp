@@ -6,7 +6,7 @@ using System.Text;
 
 namespace CalorieTracker.Application.Interfaces.Services
 {
-    public interface ICalorieCalcualtionService
+    public interface ICalorieCalculationService
     {
         DayTotalsDto CalculateDay(DayEntry day);
     }
