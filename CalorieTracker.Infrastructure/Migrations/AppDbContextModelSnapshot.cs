@@ -33,15 +33,20 @@ namespace CalorieTracker.Infrastructure.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
+                    b.Property<bool>("IsFasting")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsLenten")
                         .HasColumnType("bit");
 
-                    b.Property<int>("MonthlyPlanId")
-                        .HasColumnType("int");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MonthlyPlanId");
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
 
                     b.ToTable("DayEntries");
                 });
@@ -77,8 +82,9 @@ namespace CalorieTracker.Infrastructure.Migrations
                     b.Property<string>("AdditionalInfo")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<float?>("AmountPerPiece")
-                        .HasColumnType("real");
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
 
                     b.Property<float>("Calories")
                         .HasColumnType("real");
@@ -117,11 +123,83 @@ namespace CalorieTracker.Infrastructure.Migrations
                     b.Property<int>("Unit")
                         .HasColumnType("int");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("UserId", "Barcode")
+                        .IsUnique()
+                        .HasFilter("[Barcode] IS NOT NULL");
+
                     b.ToTable("FoodItems");
+                });
+
+            modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodLogEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DayEntryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FoodItemId")
+                        .HasColumnType("int");
+
+                    b.Property<float>("Quantity")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("ServingCount")
+                        .HasColumnType("real");
+
+                    b.Property<string>("ServingName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<TimeOnly>("Time")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayEntryId");
+
+                    b.HasIndex("FoodItemId");
+
+                    b.ToTable("FoodLogEntries");
+                });
+
+            modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodServing", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<float>("Amount")
+                        .HasColumnType("real");
+
+                    b.Property<int>("FoodItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FoodItemId");
+
+                    b.ToTable("FoodServings");
                 });
 
             modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodSuggestion", b =>
@@ -135,8 +213,9 @@ namespace CalorieTracker.Infrastructure.Migrations
                     b.Property<string>("AdminNote")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<float?>("AmountPerPiece")
-                        .HasColumnType("real");
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
 
                     b.Property<float>("Calories")
                         .HasColumnType("real");
@@ -178,86 +257,6 @@ namespace CalorieTracker.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("FoodSuggestions");
-                });
-
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.Meal", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("DayEntryId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<TimeOnly?>("Time")
-                        .HasColumnType("time");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DayEntryId");
-
-                    b.ToTable("Meals");
-                });
-
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.MealItem", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("FoodItemId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsEaten")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("MealId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FoodItemId");
-
-                    b.HasIndex("MealId");
-
-                    b.ToTable("MealItems");
-                });
-
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.MonthlyPlan", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Month")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("Year")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "Year", "Month")
-                        .IsUnique();
-
-                    b.ToTable("MonthlyPlans");
                 });
 
             modelBuilder.Entity("CalorieTracker.Domain.Entities.Recipe", b =>
@@ -324,8 +323,8 @@ namespace CalorieTracker.Infrastructure.Migrations
                     b.Property<int>("FoodItemId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
+                    b.Property<float>("Quantity")
+                        .HasColumnType("real");
 
                     b.Property<int>("RecipeId")
                         .HasColumnType("int");
@@ -347,6 +346,9 @@ namespace CalorieTracker.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ActivityLevel")
+                        .HasColumnType("int");
+
                     b.Property<int?>("CalorieGoal")
                         .HasColumnType("int");
 
@@ -360,6 +362,9 @@ namespace CalorieTracker.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("Gender")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GoalMode")
                         .HasColumnType("int");
 
                     b.Property<float?>("Height")
@@ -615,13 +620,11 @@ namespace CalorieTracker.Infrastructure.Migrations
 
             modelBuilder.Entity("CalorieTracker.Domain.Entities.DayEntry", b =>
                 {
-                    b.HasOne("CalorieTracker.Domain.Entities.MonthlyPlan", "MonthlyPlan")
-                        .WithMany("Days")
-                        .HasForeignKey("MonthlyPlanId")
+                    b.HasOne("CalorieTracker.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("MonthlyPlan");
                 });
 
             modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodItem", b =>
@@ -632,49 +635,45 @@ namespace CalorieTracker.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Category");
-                });
-
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodSuggestion", b =>
-                {
                     b.HasOne("CalorieTracker.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.Meal", b =>
+            modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodLogEntry", b =>
                 {
                     b.HasOne("CalorieTracker.Domain.Entities.DayEntry", "DayEntry")
-                        .WithMany("Meals")
+                        .WithMany("Entries")
                         .HasForeignKey("DayEntryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("DayEntry");
-                });
-
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.MealItem", b =>
-                {
                     b.HasOne("CalorieTracker.Domain.Entities.FoodItem", "FoodItem")
                         .WithMany()
                         .HasForeignKey("FoodItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("CalorieTracker.Domain.Entities.Meal", "Meal")
-                        .WithMany("MealItems")
-                        .HasForeignKey("MealId")
+                    b.Navigation("DayEntry");
+
+                    b.Navigation("FoodItem");
+                });
+
+            modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodServing", b =>
+                {
+                    b.HasOne("CalorieTracker.Domain.Entities.FoodItem", "FoodItem")
+                        .WithMany("Servings")
+                        .HasForeignKey("FoodItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FoodItem");
-
-                    b.Navigation("Meal");
                 });
 
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.MonthlyPlan", b =>
+            modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodSuggestion", b =>
                 {
                     b.HasOne("CalorieTracker.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
@@ -792,7 +791,7 @@ namespace CalorieTracker.Infrastructure.Migrations
 
             modelBuilder.Entity("CalorieTracker.Domain.Entities.DayEntry", b =>
                 {
-                    b.Navigation("Meals");
+                    b.Navigation("Entries");
                 });
 
             modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodCategory", b =>
@@ -800,14 +799,9 @@ namespace CalorieTracker.Infrastructure.Migrations
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.Meal", b =>
+            modelBuilder.Entity("CalorieTracker.Domain.Entities.FoodItem", b =>
                 {
-                    b.Navigation("MealItems");
-                });
-
-            modelBuilder.Entity("CalorieTracker.Domain.Entities.MonthlyPlan", b =>
-                {
-                    b.Navigation("Days");
+                    b.Navigation("Servings");
                 });
 
             modelBuilder.Entity("CalorieTracker.Domain.Entities.Recipe", b =>

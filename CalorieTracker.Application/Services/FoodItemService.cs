@@ -2,6 +2,7 @@
 using CalorieTracker.Application.Interfaces.Services;
 using CalorieTracker.Domain.Entities;
 using CalorieTracker.Domain.Interfaces;
+using System.Runtime.CompilerServices;
 
 namespace CalorieTracker.Application.Services
 {
@@ -17,7 +18,6 @@ namespace CalorieTracker.Application.Services
                 Name = dto.Name,
                 Manufacturer = string.IsNullOrWhiteSpace(dto.Manufacturer) ? null : dto.Manufacturer,
                 Unit = dto.Unit,
-                AmountPerPiece = dto.AmountPerPiece,
                 Calories = dto.Calories,
                 Protein = dto.Protein,
                 Carbs = dto.Carbs,
@@ -25,7 +25,11 @@ namespace CalorieTracker.Application.Services
                 IsLenten = dto.IsLenten,
                 AdditionalInfo = dto.AdditionalInfo,
                 Source = dto.Source,
-                IsApproved = true
+                IsApproved = true,
+                Servings = dto.Servings
+                .Select((s, i) => new FoodServing { Name = s.Name.Trim(), Amount = s.Amount, SortOrder = i })
+                .ToList(),
+                Barcode = string.IsNullOrWhiteSpace(dto.Barcode) ? null : dto.Barcode.Trim()
             };
 
             await _unitOfWork.FoodItems.CreateAsync(item);
@@ -57,7 +61,8 @@ namespace CalorieTracker.Application.Services
                 CategoryName = item.Category?.Name ?? string.Empty,
                 Calories = item.Calories,
                 IsLenten = item.IsLenten,
-                ImageUrl = item.ImageUrl
+                ImageUrl = item.ImageUrl,
+                Barcode = item.Barcode
             });
         }
         public async Task<FoodItemDto> GetByIdAsync(int id)
@@ -85,7 +90,6 @@ namespace CalorieTracker.Application.Services
             item.Name = dto.Name;
             item.Manufacturer = string.IsNullOrWhiteSpace(dto.Manufacturer) ? null : dto.Manufacturer;
             item.Unit = dto.Unit;
-            item.AmountPerPiece = dto.AmountPerPiece;
             item.Calories = dto.Calories;
             item.Protein = dto.Protein;
             item.Carbs = dto.Carbs;
@@ -94,6 +98,13 @@ namespace CalorieTracker.Application.Services
             item.IsApproved = dto.IsApproved;
             item.Source = dto.Source;
             item.AdditionalInfo = dto.AdditionalInfo;
+            item.Servings.Clear();
+            for (var i = 0; i < dto.Servings.Count; i++)
+            {
+                var serving = dto.Servings[i];
+                item.Servings.Add(new FoodServing { Name = serving.Name.Trim(), Amount = serving.Amount, SortOrder = i });
+            }
+            item.Barcode = string.IsNullOrWhiteSpace(dto.Barcode) ? null : dto.Barcode.Trim();
 
             await _unitOfWork.FoodItems.UpdateAsync(item);
             await _unitOfWork.SaveChangesAsync();
@@ -113,7 +124,6 @@ namespace CalorieTracker.Application.Services
                 Name = item.Name,
                 Manufacturer = item.Manufacturer,
                 Unit = item.Unit,
-                AmountPerPiece = item.AmountPerPiece,
                 Calories = item.Calories,
                 Protein = item.Protein,
                 Carbs = item.Carbs,
@@ -122,7 +132,12 @@ namespace CalorieTracker.Application.Services
                 IsApproved = item.IsApproved,
                 AdditionalInfo = item.AdditionalInfo,
                 Source = item.Source,
-                ImageUrl = item.ImageUrl
+                ImageUrl = item.ImageUrl,
+                Servings = item.Servings
+                .OrderBy(x => x.SortOrder)
+                .Select(x => new FoodServingDto { Name = x.Name, Amount = x.Amount })
+                .ToList(),
+                Barcode = item.Barcode
             };
         }
     }

@@ -27,13 +27,13 @@ namespace CalorieTracker.Application.Services
                 Name = suggestion.Name,
                 Manufacturer = suggestion.Manufacturer,
                 Unit = suggestion.Unit,
-                AmountPerPiece = suggestion.AmountPerPiece,
                 Calories = suggestion.Calories,
                 Protein = suggestion.Protein,
                 Carbs = suggestion.Carbs,
                 Fat = suggestion.Fat,
                 IsLenten = suggestion.IsLenten,
-                IsApproved = true
+                IsApproved = true,
+                Barcode = suggestion.Barcode
             };
 
             await _unitOfWork.FoodItems.CreateAsync(item);
@@ -48,14 +48,14 @@ namespace CalorieTracker.Application.Services
                 Manufacturer = string.IsNullOrWhiteSpace(dto.Manufacturer) ? null : dto.Manufacturer,
                 CategoryId = dto.CategoryId,
                 Unit = dto.Unit,
-                AmountPerPiece = dto.AmountPerPiece,
                 Calories = dto.Calories,
                 Protein = dto.Protein,
                 Carbs = dto.Carbs,
                 Fat = dto.Fat,
                 IsLenten = dto.IsLenten,
                 Status = SuggestionStatus.Pending,
-                AdminNote = null
+                AdminNote = null,
+                Barcode = string.IsNullOrWhiteSpace(dto.Barcode) ? null : dto.Barcode.Trim()
             };
 
             await _unitOfWork.FoodSuggestions.CreateAsync(suggestion);
@@ -91,14 +91,14 @@ namespace CalorieTracker.Application.Services
                 Manufacturer = suggestion.Manufacturer,
                 CategoryId = suggestion.CategoryId,
                 Unit = suggestion.Unit,
-                AmountPerPiece = suggestion.AmountPerPiece,
                 Calories = suggestion.Calories,
                 Protein = suggestion.Protein,
                 Carbs = suggestion.Carbs,
                 Fat = suggestion.Fat,
                 IsLenten = suggestion.IsLenten,
                 Status = suggestion.Status,
-                AdminNote = suggestion.AdminNote
+                AdminNote = suggestion.AdminNote,
+                Barcode = suggestion.Barcode
             };
         }
     }

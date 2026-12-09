@@ -10,7 +10,6 @@ namespace CalorieTracker.Application.DTO.FoodItem
         public string Name { get; set; } = string.Empty;
         public string? Manufacturer { get; set; }
         public MeasureUnit Unit { get; set; }
-        public float? AmountPerPiece { get; set; }
         public float Calories { get; set; }
         public float Protein { get; set; }
         public float Carbs { get; set; }
@@ -20,6 +19,8 @@ namespace CalorieTracker.Application.DTO.FoodItem
         public string? AdditionalInfo { get; set; }
         public string? Source { get; set; }
         public string? ImageUrl { get; set; }
+        public string? Barcode { get; set; }
 
+        public List<FoodServingDto> Servings { get; set; } = new();
     }
 }

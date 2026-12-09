@@ -8,7 +8,7 @@ namespace CalorieTracker.Infrastructure.Seed
 {
     public class DataSeeder
     {
-        public static async Task SeedFoodDataAsync(IServiceProvider serviceProvider)
+        public static async Task SeedFoodDataAsync(IServiceProvider serviceProvider, string ownerUserId)
         {
             using var scope = serviceProvider.CreateScope();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
@@ -24,6 +24,9 @@ namespace CalorieTracker.Infrastructure.Seed
             var categoryList = await unitOfWork.FoodCategories.GetAllAsync();
             var categoryMap = categoryList.ToDictionary(x => x.Name, x => x);
 
+            var existing = (await unitOfWork.FoodItems.GetAllAsync(null, null, null, null))
+                .Select(x => (x.Name, x.Manufacturer)).ToHashSet();
+
             foreach (var row in sheet.RowsUsed().Skip(1))
             {
                 var name = row.Cell(1).GetValue<string>();
@@ -36,7 +39,7 @@ namespace CalorieTracker.Infrastructure.Seed
                 var lenten = row.Cell(10).GetValue<bool>();
 
                 manufacturer = string.IsNullOrWhiteSpace(manufacturer) ? null : manufacturer;
-                if (await unitOfWork.FoodItems.ExistsAsync(name, manufacturer)) continue;
+                if (!existing.Add((name, manufacturer))) continue;
 
                 if(!categoryMap.TryGetValue(categoryName, out var category))
                 {
@@ -56,7 +59,8 @@ namespace CalorieTracker.Infrastructure.Seed
                     Carbs = carbs,
                     Fat = fat,
                     IsApproved = true,
-                    IsLenten = lenten
+                    IsLenten = lenten,
+                    UserId = ownerUserId
                 };
 
                 await unitOfWork.FoodItems.CreateAsync(item);

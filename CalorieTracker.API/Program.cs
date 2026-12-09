@@ -66,10 +66,11 @@ builder.Services.AddScoped<IFoodSuggestionRepository, FoodSuggestionRepository>(
 builder.Services.AddScoped<IFoodItemService, FoodItemService>();
 builder.Services.AddScoped<IFoodSuggestionService, FoodSuggestionService>();
 builder.Services.AddScoped<IFoodCategoryService, FoodCategoryService>();
-builder.Services.AddScoped<IMonthlyPlanRepository, MonthlyPlanRepository>();
-builder.Services.AddScoped<IMealItemRepository, MealItemRepository>();
 builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
 builder.Services.AddScoped<IWeightEntryRepository, WeightEntryRepository>();
+builder.Services.AddScoped<IFoodLogEntryRepository, FoodLogEntryRepository>();
+builder.Services.AddScoped<IDayRepository, DayRepository>();
+builder.Services.AddScoped<ICalorieCalculationService, CalorieCalculationService>();
 
 //Swagger
 builder.Services.AddEndpointsApiExplorer();

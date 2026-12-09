@@ -10,7 +10,6 @@ namespace CalorieTracker.Application.DTO.FoodSuggestion
         public string? Manufacturer { get; set; }
         public int CategoryId { get; set; }
         public MeasureUnit Unit { get; set; }
-        public float? AmountPerPiece { get; set; }
         public float Calories { get; set; }
         public float Protein { get; set; }
         public float Carbs { get; set; }
@@ -18,5 +17,6 @@ namespace CalorieTracker.Application.DTO.FoodSuggestion
         public bool IsLenten { get; set; }
         public SuggestionStatus Status { get; set; }
         public string? AdminNote { get; set; }
+        public string? Barcode { get; set; }
     }
 }
